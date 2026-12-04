@@ -25,14 +25,14 @@ layout: compress
   <body{% if academic_context != '' %} class="academic-site academic-{{ academic_context }}"{% endif %}>
 
     {% include browser-upgrade.html %}
-    {% include masthead.html %}
+    {% include masthead.html academic=academic_context %}
 
     {{ content }}
 
     <div class="page__footer">
       <footer>
-        {% include footer/custom.html %}
-        {% include footer.html %}
+        {% include footer/custom.html academic=academic_context %}
+        {% include footer.html academic=academic_context %}
       </footer>
     </div>
 

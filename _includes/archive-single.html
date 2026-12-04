@@ -12,6 +12,33 @@
   {% assign title = post.title %}
 {% endif %}
 
+{% assign resolved_paperurl = '' %}
+{% if post.paperurl %}
+  {% if post.paperurl contains '://' %}
+    {% assign resolved_paperurl = post.paperurl | replace: ' ', '%20' %}
+  {% else %}
+    {% assign resolved_paperurl = post.paperurl | relative_url | replace: ' ', '%20' %}
+  {% endif %}
+{% endif %}
+
+{% assign resolved_slidesurl = '' %}
+{% if post.slidesurl %}
+  {% if post.slidesurl contains '://' %}
+    {% assign resolved_slidesurl = post.slidesurl | replace: ' ', '%20' %}
+  {% else %}
+    {% assign resolved_slidesurl = post.slidesurl | relative_url | replace: ' ', '%20' %}
+  {% endif %}
+{% endif %}
+
+{% assign resolved_bibtexurl = '' %}
+{% if post.bibtexurl %}
+  {% if post.bibtexurl contains '://' %}
+    {% assign resolved_bibtexurl = post.bibtexurl | replace: ' ', '%20' %}
+  {% else %}
+    {% assign resolved_bibtexurl = post.bibtexurl | relative_url | replace: ' ', '%20' %}
+  {% endif %}
+{% endif %}
+
 <div class="{{ include.type | default: "list" }}__item">
   <article class="archive__item{% if include.research %} research-entry{% endif %}" itemscope itemtype="http://schema.org/CreativeWork">
     {% if include.type == "grid" and teaser %}
@@ -27,21 +54,12 @@
     {% endif %}
 
     {% if include.research %}<h3 class="archive__item-title" itemprop="headline">{% else %}<h2 class="archive__item-title" itemprop="headline">{% endif %}
-      {%- comment -%}
-        如果提供了 paperurl，则把标题链接到 paper（新标签打开）；
-        同时保留可能存在的 permalink 图标（指向站内页面）。
-      {%- endcomment -%}
-
-      {% if post.paperurl %}
-        <a href="{{ post.paperurl }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>
+      {% if resolved_paperurl != '' %}
+        <a href="{{ resolved_paperurl }}" target="_blank" rel="noopener noreferrer">{{ title }}</a>
         {% if post.link %}
           <a href="{{ base_path }}{{ post.url }}" rel="permalink"><i class="fa fa-link" aria-hidden="true" title="permalink"></i><span class="sr-only">Permalink</span></a>
         {% endif %}
-      {% elsif post.collection == 'teaching' %}
-        {{ title }}
-      {% elsif post.category == 'workinprogress' %}
-        {{ title }}
-      {% elsif post.category == 'jmp' %}
+      {% elsif post.collection == 'teaching' or post.category == 'workinprogress' or post.category == 'jmp' %}
         {{ title }}
       {% elsif post.link %}
         <a href="{{ post.link }}">{{ title }}</a> <a href="{{ base_path }}{{ post.url }}" rel="permalink"><i class="fa fa-link" aria-hidden="true" title="permalink"></i><span class="sr-only">Permalink</span></a>
@@ -49,57 +67,72 @@
         <a href="{{ base_path }}{{ post.url }}" rel="permalink">{{ title }}</a>
       {% endif %}
     {% if include.research %}</h3>{% else %}</h2>{% endif %}
-    
-    {% if post.read_time %}
-      <p class="page__meta archive__meta--suppressed"><i class="fa fa-clock" aria-hidden="true"></i> {% include read-time.html %}</p>
-    {% endif %}
 
-    {% if post.collection == 'teaching' %}
-      {% if post.type or post.venue or post.date %}
-        <p class="academic-meta{% unless post.read_time %} archive__meta--suppressed{% endunless %}">{% if post.type %}{{ post.type }}{% endif %}{% if post.venue %}{% if post.type %} · {% endif %}{{ post.venue }}{% endif %}{% if post.date %}{% if post.type or post.venue %} · {% endif %}<time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y' }}</time>{% endif %}</p>
+    {% if include.research %}
+      {% if post.presentation %}
+        <p class="research-meta">{{ post.presentation }}</p>
       {% endif %}
-    {% elsif post.collection == 'publications' %}
-      {% if post.venue or post.date %}
-        <p class="academic-meta{% unless post.read_time %} archive__meta--suppressed{% endunless %}">{% if post.venue %}{{ post.venue }}{% endif %}{% if post.date %}{% if post.venue %} · {% endif %}<time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y' }}</time>{% endif %}</p>
+
+      {% if resolved_paperurl != '' or resolved_slidesurl != '' or resolved_bibtexurl != '' %}
+        <div class="research-actions">
+          {% if resolved_paperurl != '' %}
+            <a class="action-pill action-pill--primary" href="{{ resolved_paperurl }}" target="_blank" rel="noopener noreferrer">Paper (PDF)</a>
+          {% endif %}
+          {% if resolved_slidesurl != '' %}
+            <a class="action-pill" href="{{ resolved_slidesurl }}" target="_blank" rel="noopener noreferrer">Slides (PDF)</a>
+          {% endif %}
+          {% if resolved_bibtexurl != '' %}
+            <a class="action-pill" href="{{ resolved_bibtexurl }}" target="_blank" rel="noopener noreferrer">BibTeX</a>
+          {% endif %}
+        </div>
       {% endif %}
-    {% elsif post.date %}
-      <p class="page__date{% unless post.read_time %} archive__meta--suppressed{% endunless %}"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %d, %Y" }}</time></p>
-    {% endif %}
 
-    {% if post.excerpt and site.read_more != 'enabled' %}
-      {% if include.research %}<div class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}</div>{% else %}<p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}</p>{% endif %}
-    {% elsif post.excerpt and site.read_more == 'enabled' %}
-      {% if include.research %}<div class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}<p><strong><a href="{{ base_path }}{{ post.url }}" rel="permalink"> Read more</a></strong></p></div>{% else %}<p class="archive__item-excerpt" itemprop="description"><p>{{ post.excerpt | markdownify | remove: '<p>' | remove: '</p>' }}<strong><a href="{{ base_path }}{{ post.url }}" rel="permalink"> Read more</a></strong></p></p>{% endif %}
-    {% endif %}
-
-    {%- comment -%}
-      构建下载链接：如果标题已经链接到 paper（post.paperurl 存在），
-      则不在链接列表里重复 "Download Paper"；仍显示 Slides 和 Bibtex（若存在）。
-      如果标题没有链接到 paper，则显示 Paper/Slides/Bibtex 中存在的所有链接。
-    {%- endcomment -%}
-
-    {% capture links %}{% endcapture %}
-
-    {%- comment -%} 仅当标题未指向 paper 时，才在列表中显示 Paper 链接 {%- endcomment -%}
-    {% unless post.paperurl %}
-      {% if post.paperurl %}
-        {% capture links %}{{ links }}<a href="{{ post.paperurl }}">Download Paper</a>{% endcapture %}
+      {% if post.excerpt %}
+        <details class="research-abstract" open>
+          <summary class="research-abstract__toggle">Abstract</summary>
+          <div class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}</div>
+        </details>
       {% endif %}
-    {% endunless %}
 
-    {% if post.slidesurl %}
-      {% capture links %}{{ links }}{% if links != "" %} | {% endif %}<a href="{{ post.slidesurl }}">Download Slides</a>{% endcapture %}
-    {% endif %}
-
-    {% if post.bibtexurl %}
-      {% capture links %}{{ links }}{% if links != "" %} | {% endif %}<a href="{{ post.bibtexurl }}">Download Bibtex</a>{% endcapture %}
-    {% endif %}
-
-    {% if links != "" %}
       {% if post.citation %}
-        <p class="research-resources">Recommended citation: {{ post.citation }}<br />{{ links }}</p>
-      {% else %}
-        <p class="research-resources">{{ links }}</p>
+        <p class="research-resources">Recommended citation: {{ post.citation }}</p>
+      {% endif %}
+    {% else %}
+      {% if post.read_time %}
+        <p class="page__meta archive__meta--suppressed"><i class="fa fa-clock" aria-hidden="true"></i> {% include read-time.html %}</p>
+      {% endif %}
+
+      {% if post.collection == 'teaching' %}
+        {% if post.type or post.venue or post.date %}
+          <p class="academic-meta{% unless post.read_time %} archive__meta--suppressed{% endunless %}">{% if post.type %}{{ post.type }}{% endif %}{% if post.venue %}{% if post.type %} · {% endif %}{{ post.venue }}{% endif %}{% if post.date %}{% if post.type or post.venue %} · {% endif %}<time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y' }}</time>{% endif %}</p>
+        {% endif %}
+      {% elsif post.collection == 'publications' %}
+        {% if post.venue or post.date %}
+          <p class="academic-meta{% unless post.read_time %} archive__meta--suppressed{% endunless %}">{% if post.venue %}{{ post.venue }}{% endif %}{% if post.date %}{% if post.venue %} · {% endif %}<time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y' }}</time>{% endif %}</p>
+        {% endif %}
+      {% elsif post.date %}
+        <p class="page__date{% unless post.read_time %} archive__meta--suppressed{% endunless %}"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %d, %Y" }}</time></p>
+      {% endif %}
+
+      {% if post.excerpt and site.read_more != 'enabled' %}
+        <p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}</p>
+      {% elsif post.excerpt and site.read_more == 'enabled' %}
+        <p class="archive__item-excerpt" itemprop="description"><p>{{ post.excerpt | markdownify | remove: '<p>' | remove: '</p>' }}<strong><a href="{{ base_path }}{{ post.url }}" rel="permalink"> Read more</a></strong></p></p>
+      {% endif %}
+
+      {% capture links %}{% endcapture %}
+      {% if resolved_slidesurl != '' %}
+        {% capture links %}{{ links }}{% if links != "" %} | {% endif %}<a href="{{ resolved_slidesurl }}">Download Slides</a>{% endcapture %}
+      {% endif %}
+      {% if resolved_bibtexurl != '' %}
+        {% capture links %}{{ links }}{% if links != "" %} | {% endif %}<a href="{{ resolved_bibtexurl }}">Download Bibtex</a>{% endcapture %}
+      {% endif %}
+      {% if links != "" %}
+        {% if post.citation %}
+          <p class="research-resources">Recommended citation: {{ post.citation }}<br />{{ links }}</p>
+        {% else %}
+          <p class="research-resources">{{ links }}</p>
+        {% endif %}
       {% endif %}
     {% endif %}
 
