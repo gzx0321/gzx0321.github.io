@@ -34,7 +34,11 @@
         <li><a href="{{ author.uri }}"><i class="fas fa-fw fa-link icon-pad-right" aria-hidden="true"></i>{{ site.data.ui-text[site.locale].website_label | default: "Website" }}</a></li>
       {% endif %}
       {% if author.email %}
-        <li><a href="mailto:{{ author.email }}"><i class="fas fa-fw fa-envelope icon-pad-right" aria-hidden="true"></i>{{ site.data.ui-text[site.locale].email_label | default: "Email" }}</a></li>
+        {% if author.email contains '@' %}
+          <li><a href="mailto:{{ author.email }}" title="{{ author.email }}"><i class="fas fa-fw fa-envelope icon-pad-right" aria-hidden="true"></i><span class="author__email-label">{{ site.data.ui-text[site.locale].email_label | default: "Email" }}</span><span class="author__email-address">{{ author.email }}</span></a></li>
+        {% else %}
+          <li class="author__email-obfuscated"><i class="fas fa-fw fa-envelope icon-pad-right" aria-hidden="true"></i><span>{{ author.email }}</span></li>
+        {% endif %}
       {% endif %}
 
       <!-- Font Awesome and Academicons icons / Academic websites -->

@@ -12,7 +12,7 @@ site_theme               : "default"
 title                    : "Zixing Guo"
 title_separator          : "-"
 name                     : &name "Zixing Guo"
-description              : &description "Ph.D. Candidate in Economics at Boston University"
+description              : &description "Lecturer / Assistant Professor of Economics at Renmin University of China"
 url                      : "https://gzx0321.github.io"
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
 repository               : "gzx0321/gzx0321.github.io"
@@ -25,11 +25,11 @@ author:
   avatar           : "profile4.png"
   name             : "Zixing Guo"
   pronouns         : "he/him" # example: "she/her"  
-  bio              : "Ph.D. Candidate in Economics, specializing macroeconomics and financial economics"
-  location         : "Boston, MA"
-  employer         : "Boston University"
+  bio              : "Lecturer / Assistant Professor of Economics, specializing in macroeconomics and financial economics"
+  location         : "Beijing, China"
+  employer         : "Renmin University of China"
   uri              : # URL
-  email            : "gzx@bu.edu" 
+  email            : "zguo AT ruc.edu.cn"
 
   # Academic websites
   academia         : # URL
@@ -174,6 +174,7 @@ exclude:
   - assets/js/_main.js
   - assets/js/plugins
   - assets/js/vendor
+  - AGENT_CHANGELOG.md
   - CHANGELOG
   - Capfile
   - config
